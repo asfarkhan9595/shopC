@@ -79,6 +79,7 @@
 		@include('admin.layouts.sidebar')
 		<!-- Content Wrapper. Contains page content -->
 		<div class="content-wrapper">
+			
 			@yield('content')
 		</div>
 		<!-- /.content-wrapper -->
@@ -99,6 +100,10 @@
 	<script src="{{ asset('admin-assets/plugins/dropzone/min/dropzone.min.js') }}"></script>
 
 	
+	<!-- Include SweetAlert2 -->
+	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
 	<!-- AdminLTE for demo purposes -->
 	<script src="{{ asset('admin-assets/js/demo.js') }}"></script>
 	<script type="text/javascript">
@@ -109,6 +114,7 @@
 		});
 	</script>
 	@yield('customJs')
+	
 </body>
 
 </html>

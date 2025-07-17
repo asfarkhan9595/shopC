@@ -64,6 +64,7 @@ class CategoryController extends Controller
             $tempImage = TempImage::find($request->image_id);
 
             if ($tempImage) {
+
                 $ext = pathinfo($tempImage->name, PATHINFO_EXTENSION);
                 $newImageName = $category->id . '.' . $ext;
 
@@ -86,6 +87,10 @@ class CategoryController extends Controller
                 // Generate thumbnail
                 $thumbnailPath = $thumbDir . '/' . $newImageName;
                 $image = Image::make($sourcePath)->resize(450, 600);
+                // $image->resize(450, 600);
+                $image->fit(450, 600, function ($constraint) {
+                    $constraint->upsize();
+                });
                 $image->save($thumbnailPath);
 
                 // Save image reference in DB
@@ -101,7 +106,122 @@ class CategoryController extends Controller
             'message' => 'Category added successfully!'
         ]);
     }
-    public function edit() {}
-    public function update() {}
-    public function destroy() {}
+    public function edit($categoryId, Request $request)
+    {
+        $category = Category::find($categoryId);
+        if (empty($category)) {
+            return redirect()->route('categories.index');
+        }
+
+        return view('admin.category.edit', compact('category'));
+    }
+    public function update(Request $request, $categoryId)
+    {
+
+        $category = Category::find($categoryId);
+        if (empty($category)) {
+            session()->flash('error', 'Category not found');
+
+            return response()->json([
+                'status' => false,
+                'notFound' => true,
+                'message' => 'Category not found'
+            ]);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'name' => 'required',
+            'slug' => 'required|unique:categories,slug,' . $category->id . ',id',
+        ]);
+
+        if ($validator->fails()) {
+
+            return response()->json([
+                'status' => false,
+                'errors' => $validator->errors()
+            ]);
+        }
+
+        // ✅ update category details
+        $category->name = $request->name;
+        $category->slug = $request->slug;
+        $category->status = $request->status;
+        $category->save();
+
+        $oldImage = $category->image;
+
+        // Process image if uploaded
+        if (!empty($request->image_id)) {
+            $tempImage = TempImage::find($request->image_id);
+
+            if ($tempImage) {
+                $ext = pathinfo($tempImage->name, PATHINFO_EXTENSION);
+                $newImageName = $category->id . '-' . time() . '.' . $ext;
+
+                $sourcePath = public_path('tempImages/' . $tempImage->name);
+                $uploadDir = public_path('uploads/category');
+                $thumbDir  = public_path('uploads/category/thumb');
+
+                // Check  directories exist
+                if (!File::exists($uploadDir)) {
+                    File::makeDirectory($uploadDir, 0755, true);
+                }
+                if (!File::exists($thumbDir)) {
+                    File::makeDirectory($thumbDir, 0755, true);
+                }
+
+                // Copy original image
+                $destinationPath = $uploadDir . '/' . $newImageName;
+                File::copy($sourcePath, $destinationPath);
+
+                // Generate thumbnail
+                $thumbnailPath = $thumbDir . '/' . $newImageName;
+                $image = Image::make($sourcePath)->resize(450, 600);
+                // $image->resize(450,600);
+                $image->fit(450, 600, function ($constraint) {
+                    $constraint->upsize();
+                });
+                $image->save($thumbnailPath);
+
+                // Save image reference in DB
+                $category->image = $newImageName;
+                $category->save();
+
+                // Delete Old Images
+                File::delete(public_path() . '/uploads/category/thumb/' . $oldImage);
+                File::delete(public_path() . '/uploads/category/' . $oldImage);
+            }
+        }
+
+        session()->flash('success', 'Category updated successfully!');
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Category updated successfully!'
+        ]);
+    }
+
+    public function destroy($categoryId, Request $request)
+    {
+        $category = Category::find($categoryId);
+        if (empty($category)) {
+            // session()->flash('success', 'Category not found.');
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Category not found.',
+            ]);
+            // return redirect()->route('categories.index');
+        }
+        // Delete Old Images
+        File::delete(public_path() . '/uploads/category/thumb/' . $category->image);
+        File::delete(public_path() . '/uploads/category/' . $category->image);
+        $category->delete();
+        // session()->flash('success', 'Category deleted successfully');
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Category deleted successfully',
+        ]);
+    }
 }
