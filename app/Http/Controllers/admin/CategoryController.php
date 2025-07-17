@@ -6,8 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\TempImage;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Validator;
-
+use Intervention\Image\ImageManagerStatic as Image;
 
 class CategoryController extends Controller
 {
@@ -42,36 +43,63 @@ class CategoryController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required',
             'slug' => 'required|unique:categories',
-            // 'status' => 'required',
         ]);
-        if ($validator->passes()) {
-            $category = new Category();
-            $category->name = $request->name;
-            $category->slug = $request->slug;
-            $category->status = $request->status;
-            $category->save();
 
-
-            // Save Image here
-
-            if (!empty($request->image_id)) {
-                $tempImage = TempImage::find($request->image_id);
-            };
-
-            session()->flash('success', 'Category added successfully!');
-
-
-            return response()->json([
-                'status' => true,
-                'message' => 'Category added successfully!'
-
-            ]);
-        } else {
+        if ($validator->fails()) {
             return response()->json([
                 'status' => false,
                 'errors' => $validator->errors()
             ]);
         }
+
+        // Save category details
+        $category = new Category();
+        $category->name = $request->name;
+        $category->slug = $request->slug;
+        $category->status = $request->status;
+        $category->save();
+
+        // Process image if uploaded
+        if (!empty($request->image_id)) {
+            $tempImage = TempImage::find($request->image_id);
+
+            if ($tempImage) {
+                $ext = pathinfo($tempImage->name, PATHINFO_EXTENSION);
+                $newImageName = $category->id . '.' . $ext;
+
+                $sourcePath = public_path('tempImages/' . $tempImage->name);
+                $uploadDir = public_path('uploads/category');
+                $thumbDir  = public_path('uploads/category/thumb');
+
+                // Check  directories exist
+                if (!File::exists($uploadDir)) {
+                    File::makeDirectory($uploadDir, 0755, true);
+                }
+                if (!File::exists($thumbDir)) {
+                    File::makeDirectory($thumbDir, 0755, true);
+                }
+
+                // Copy original image
+                $destinationPath = $uploadDir . '/' . $newImageName;
+                File::copy($sourcePath, $destinationPath);
+
+                // Generate thumbnail
+                $thumbnailPath = $thumbDir . '/' . $newImageName;
+                $image = Image::make($sourcePath)->resize(450, 600);
+                $image->save($thumbnailPath);
+
+                // Save image reference in DB
+                $category->image = $newImageName;
+                $category->save();
+            }
+        }
+
+        session()->flash('success', 'Category added successfully!');
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Category added successfully!'
+        ]);
     }
     public function edit() {}
     public function update() {}
