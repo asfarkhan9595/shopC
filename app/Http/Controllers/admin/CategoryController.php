@@ -120,12 +120,12 @@ class CategoryController extends Controller
 
         $category = Category::find($categoryId);
         if (empty($category)) {
-            session()->flash('error', 'Category not found');
+            session()->flash('error', 'Record not found.');
 
             return response()->json([
                 'status' => false,
                 'notFound' => true,
-                'message' => 'Category not found'
+                'message' => 'Record not found.'
             ]);
         }
 
@@ -209,7 +209,7 @@ class CategoryController extends Controller
 
             return response()->json([
                 'status' => false,
-                'message' => 'Category not found.',
+                'message' => 'Record not found.',
             ]);
             // return redirect()->route('categories.index');
         }

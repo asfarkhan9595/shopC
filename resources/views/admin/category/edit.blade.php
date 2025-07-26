@@ -109,6 +109,7 @@
 
                     if(response['notFound'] == true) {
                          window.location.href = "{{ route('categories.index') }}";
+                         return false;
                     }
 
                     var errors = response['errors'];

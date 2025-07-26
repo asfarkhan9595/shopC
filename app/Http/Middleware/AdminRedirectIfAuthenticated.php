@@ -17,9 +17,11 @@ class AdminRedirectIfAuthenticated
      */
     public function handle(Request $request, Closure $next, string ...$guards): Response
     {
-        if (Auth::guard('admin')->check()) {
-                // return redirect(RouteServiceProvider::HOME);
-            }
+       // If user is logged in and role is 2 (admin), redirect them away from login page
+        if (Auth::guard('admin')->check() && Auth::guard('admin')->user()->role === 2) {
+    return redirect()->route('admin.dashboard');
+}
+
 
         return $next($request);
     }
