@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\admin\AdminLoginController;
+use App\Http\Controllers\admin\BrandController;
 use App\Http\Controllers\admin\CategoryController;
 use App\Http\Controllers\admin\HomeController;
 use App\Http\Controllers\admin\SubCategoryController;
@@ -33,7 +34,7 @@ Route::middleware('admin.guest')->group(function () {
 });
 
 // For authenticated admins
-Route::middleware('admin.auth')->group(function () {
+Route::middleware('admin.auth')->prefix('admin')->group(function () {
     Route::get('/', function () {
         return view('welcome');
     });
@@ -53,10 +54,17 @@ Route::middleware('admin.auth')->group(function () {
     Route::get('/sub-categories/create', [SubCategoryController::class, 'create'])->name('sub-categories.create');
     Route::post('/sub-categories', [SubCategoryController::class, 'store'])->name('sub-categories.store');
     Route::get('/sub-categories/{subCategory}/edit', [SubCategoryController::class, 'edit'])->name('sub-categories.edit');
-        Route::put('/sub-categories/{subCategory}', [SubCategoryController::class, 'update'])->name('sub-categories.update');
+    Route::put('/sub-categories/{subCategory}', [SubCategoryController::class, 'update'])->name('sub-categories.update');
     Route::delete('/sub-categories/{category}', [SubCategoryController::class, 'destroy'])->name('sub-categories.delete');
 
 
+    // Brands Routes
+    Route::get('/brands/create', [BrandController::class, 'create'])->name('brand.create');
+    Route::post('/brands', [BrandController::class, 'store'])->name('brand.store');
+    Route::get('/brands', [BrandController::class, 'index'])->name('brand.index');
+    Route::get('/brands/{id}/edit', [BrandController::class, 'edit'])->name('brand.edit');
+    Route::put('/brands/{id}', [BrandController::class, 'update'])->name('brand.update');
+    Route::delete('/brands/{id}', [BrandController::class, 'destroy'])->name('brand.delete');
 
 
     // temp- image 
