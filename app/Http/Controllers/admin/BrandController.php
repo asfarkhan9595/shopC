@@ -10,11 +10,15 @@ use Illuminate\Support\Facades\Validator;
 class BrandController extends Controller
 {
 
-    public function index()
+    public function index(Request $request)
     {
-        $brands = Brand::latest('id')->get();
-
-        $data['brands'] = $brands;
+        $brands = Brand::latest('id');
+        
+        if (!empty($request->get('keyword'))) {
+            $brands = $brands->where('brands.name', 'like', '%' . $request->get('keyword') . '%');
+        }
+        
+        $data['brands'] = $brands->paginate(10);
         return view('admin.brands.list', $data);
     }
     public function create()
@@ -85,7 +89,7 @@ class BrandController extends Controller
     public function destroy($brand_id, Request $request)
     {
         $brand = Brand::find($brand_id);
-        if(empty($brand)) {
+        if (empty($brand)) {
             return response()->json([
                 'status' => false,
                 'notFound' => true,
@@ -93,7 +97,7 @@ class BrandController extends Controller
             ]);
         }
         $brand->delete();
-        session()->flash('success','Brand deteled successfully.');
+        session()->flash('success', 'Brand deteled successfully.');
         return response()->json([
             'status' => true,
             'message' => 'Brand deteled successfully.'

@@ -20,21 +20,28 @@
 <section class="content">
     <!-- Default box -->
     <div class="container-fluid">
-         @include('admin.message')
+        @include('admin.message')
         <div class="card">
-            <div class="card-header">
-                <div class="card-tools">
-                    <div class="input-group input-group" style="width: 250px;">
-                        <input type="text" name="table_search" class="form-control float-right" placeholder="Search">
+            <form id="search-form" action="" method="get">
+                <div class="card-header">
+                    <div class="card-title">
+                        <a href="{{ route('brand.index') }}" class="btn btn-secondary">
+                            Reset
+                        </a>
+                    </div>
+                    <div class="card-tools">
+                        <div class="input-group input-group" style="width: 250px;">
+                            <input value="{{ Request::get('keyword') }}" type="text" name="keyword" id="search" class="form-control float-right" placeholder="Search">
 
-                        <div class="input-group-append">
-                            <button type="submit" class="btn btn-default">
-                                <i class="fas fa-search"></i>
-                            </button>
+                            <div class="input-group-append">
+                                <button type="submit" class="btn btn-default">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            </form>
             <div class="card-body table-responsive p-0">
                 <table class="table table-hover text-nowrap">
                     <thead>
@@ -48,24 +55,26 @@
                     </thead>
                     <tbody>
                         @if ($brands->isNotEmpty())
-                            @foreach ($brands as $brand )
-                          
+                        @foreach ($brands as $brand )
+
                         <tr>
                             <td>{{ $brand->id }}</td>
                             <td>{{ $brand->name }}</td>
                             <td>{{ $brand->slug }}</td>
-                             <td>
-                                    @if ($brand->status == 1)
-                                    <svg class="text-success-500 h-6 w-6 text-success" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                    </svg>
-                                    @else
-                                    <svg class="text-danger h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                    </svg>
-                                    @endif
+                            <td>
+                                @if ($brand->status == 1)
+                                <svg class="text-success-500 h-6 w-6 text-success" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                @else
+                                <svg class="text-danger h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
 
-                                </td>
+
+                                @endif
+
+                            </td>
                             <td>
                                 <a href="{{ route('brand.edit',$brand->id) }}">
                                     <svg class="filament-link-icon w-4 h-4 mr-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -79,14 +88,18 @@
                                 </a>
                             </td>
                         </tr>
-                           @endforeach
+                        @endforeach
+                        @else
+                        <tr>
+                            <td colspan="5" class="text-center">No brands found.</td>
+                        </tr>
                         @endif
-                       
+
                     </tbody>
                 </table>
             </div>
             <div class="card-footer clearfix">
-               
+                {{ $brands->withQueryString()->links() }}
             </div>
         </div>
     </div>
