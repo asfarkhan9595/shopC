@@ -89,6 +89,9 @@
 
                   
                 } else {
+                    if(response['notFound'] == true){
+                                            window.location.href = "{{ route('brand.index') }}";
+                    }
                     var errors = response['errors'];
                     if (errors['name']) {
                         $("#name")
