@@ -13,6 +13,7 @@
 	<!-- Theme style -->
 	<link rel="stylesheet" href="{{ asset('admin-assets/css/adminlte.min.css') }}">
 	<link rel="stylesheet" href="{{ asset('admin-assets/plugins/dropzone/min/dropzone.min.css') }}">
+	<link rel="stylesheet" href="{{ asset('admin-assets/plugins/summernote/summernote.min.css') }}">
 
 	<link rel="stylesheet" href="{{ asset('admin-assets/css/custom.css') }}">
 	<meta name="csrf-token" content="{{ csrf_token() }}">
@@ -79,7 +80,7 @@
 		@include('admin.layouts.sidebar')
 		<!-- Content Wrapper. Contains page content -->
 		<div class="content-wrapper">
-			
+
 			@yield('content')
 		</div>
 		<!-- /.content-wrapper -->
@@ -98,8 +99,9 @@
 	<script src="{{ asset('admin-assets/js/adminlte.min.js') }}"></script>
 
 	<script src="{{ asset('admin-assets/plugins/dropzone/min/dropzone.min.js') }}"></script>
+	<script src="{{ asset('admin-assets/plugins/summernote/summernote.min.js') }}"></script>
 
-	
+
 	<!-- Include SweetAlert2 -->
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
@@ -112,9 +114,16 @@
 				'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
 			}
 		});
+
+		$(document).ready(function(){
+			$(".summernote").summernote({
+				height:250
+			});
+
+		});
 	</script>
 	@yield('customJs')
-	
+
 </body>
 
 </html>

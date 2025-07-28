@@ -4,6 +4,7 @@ use App\Http\Controllers\admin\AdminLoginController;
 use App\Http\Controllers\admin\BrandController;
 use App\Http\Controllers\admin\CategoryController;
 use App\Http\Controllers\admin\HomeController;
+use App\Http\Controllers\admin\ProductController;
 use App\Http\Controllers\admin\SubCategoryController;
 use App\Http\Controllers\admin\TempImagesController;
 use Illuminate\Http\Request;
@@ -65,6 +66,14 @@ Route::middleware('admin.auth')->prefix('admin')->group(function () {
     Route::get('/brands/{id}/edit', [BrandController::class, 'edit'])->name('brand.edit');
     Route::put('/brands/{id}', [BrandController::class, 'update'])->name('brand.update');
     Route::delete('/brands/{id}', [BrandController::class, 'destroy'])->name('brand.delete');
+
+    // Brands Routes
+    Route::get('/products/create', [ProductController::class, 'create'])->name('product.create');
+    Route::get('/get-Product-Subcategories', [ProductController::class, 'getSubcategories'])->name('getSubcategories');
+    Route::post('/products', [ProductController::class, 'store'])->name('product.store');
+    Route::get('/products', [ProductController::class, 'index'])->name('product.index');
+    Route::get('/products/{id}/edit', [ProductController::class, 'edit'])->name('product.edit');
+    Route::delete('/products/{id}', [ProductController::class, 'destroy'])->name('product.delete');
 
 
     // temp- image 
