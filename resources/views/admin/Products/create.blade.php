@@ -55,7 +55,12 @@
                                     <br>Drop files here or click to upload.<br><br>
                                 </div>
                             </div>
+                            <div id="dropzone-error" class="text-danger mt-2"></div>
                         </div>
+                    </div>
+
+                    <div class="row" id="product-gallery">
+
                     </div>
                     <div class="card mb-3">
                         <div class="card-body">
@@ -219,7 +224,7 @@
                 dataType: 'json',
                 success: function(response) {
                     if (response['status'] == true) {
-                        window.location.href="{{ route('product.index') }}"
+                        window.location.href = "{{ route('product.index') }}"
                     } else {
                         $('.text-danger').remove();
 
@@ -266,5 +271,49 @@
             $('#sub_category').empty().append('<option value="">Select Sub Category</option>');
         }
     });
+
+    Dropzone.autoDiscover = false;
+    const dropzone = $("#image").dropzone({
+
+        url: "{{ route('temp-images.create') }}",
+        maxFiles: 10,
+        paramName: 'image',
+        addRemoveLinks: true,
+        acceptedFiles: "image/jpeg,image/png,image/gif",
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        success: function(file, response) {
+            // $("#image_id").val(response.image_id);
+            // console.log(response)
+
+            var html = `<div class="col-md-3" id="image-row-${response.image_id}"><div class="card">
+            <input type="hidden" name="image_array[]" value="${response.image_id}">
+  <img src="${response.imgThumbPath}" class="card-img-top" alt="...">
+  <div class="card-body">
+    <a href="javascript:void(0)"onclick= "deleteImage(${response.image_id})" class="btn btn-danger">Delete</a>
+  </div>
+</div></div>`;
+            $("#product-gallery").append(html);
+
+        },
+        error: function(file, response) {
+            const friendlyMessage = "The selected image format is not supported. Please upload a JPG, JPEG, PNG, or GIF.";
+            $('#dropzone-error').text(friendlyMessage);
+        },
+
+        addedfile: function(file) {
+            $('#dropzone-error').text('');
+            this.emit("thumbnail", file, URL.createObjectURL(file)); // optional
+        },
+
+        complete: function(file) {
+            this.removeFile(file);
+        }
+    });
+
+    function deleteImage(id) {
+        $("#image-row-" + id).remove();
+    }
 </script>
 @endsection
