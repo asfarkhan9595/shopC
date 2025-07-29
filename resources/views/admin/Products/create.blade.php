@@ -274,7 +274,7 @@
 
     Dropzone.autoDiscover = false;
     const dropzone = $("#image").dropzone({
-
+        
         url: "{{ route('temp-images.create') }}",
         maxFiles: 10,
         paramName: 'image',

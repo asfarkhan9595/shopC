@@ -21,9 +21,13 @@ use Illuminate\Support\Facades\Log;
 class ProductController extends Controller
 {
 
-    public function index()
+    public function index(Request $request)
     {
-        $products = Product::orderBy('title')->get();
+        $query  = Product::with('product_images')->latest('id');
+        if ($request->filled('keyword')) {
+        $query->where('title', 'like', '%' . $request->keyword . '%');
+    }
+         $products = $query->paginate(7);
         return view('admin.products.list', compact('products'));
     }
 

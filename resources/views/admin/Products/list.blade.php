@@ -22,19 +22,28 @@
     <div class="container-fluid">
         @include('admin.message')
         <div class="card">
-            <div class="card-header">
-                <div class="card-tools">
-                    <div class="input-group input-group" style="width: 250px;">
-                        <input type="text" name="table_search" class="form-control float-right" placeholder="Search">
+               <form id="search-form" action="" method="get">
+                <div class="card-header">
 
-                        <div class="input-group-append">
-                            <button type="submit" class="btn btn-default">
-                                <i class="fas fa-search"></i>
-                            </button>
+                    <div class="card-title">
+                        <a href="{{ route('product.index') }}" class="btn btn-secondary">
+                            Reset
+                        </a>
+                    </div>
+                    <div class="card-tools">
+                        <div class="input-group input-group" style="width: 250px;">
+                            <input value="{{ Request::get('keyword') }}" type="text" name="keyword" id="search" class="form-control float-right" placeholder="Search">
+
+                            <div class="input-group-append">
+                                <button type="submit" class="btn btn-default">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            </form>
+
             <div class="card-body table-responsive p-0">
                 <table class="table table-hover text-nowrap">
                     <thead>
@@ -50,28 +59,37 @@
                         </tr>
                     </thead>
                     <tbody>
+                        @if($products->isNotEmpty())
                         @foreach ($products as $product )
-                            
-                      
+                        @php
+                        $productImage = $product->product_images->first();
+                        @endphp
                         <tr>
                             <td>{{ $product->id }}</td>
-                            <td><img src="img/product-1.jpg" class="img-thumbnail" width="50"></td>
+                            <td>
+                                @if (!empty($productImage->image))
+                                <img src="{{ asset('uploads/product/small/'.$productImage->image) }}" class="img-thumbnail" width="50">
+                            </td>
+                            @else
+                            <img src="{{ asset('admin-assets/img/default-150x150.png') }}" class="img-thumbnail" width="50"></td>
+
+                            @endif
                             <td><a href="#">{{ $product->title }}</a></td>
                             <td>{{ $product->price }}</td>
                             <td>{{ $product->qty }}</td>
                             <td>{{ $product->sku }}</td>
-                           <td>
-                                    @if ($product->status == 1)
-                                    <svg class="text-success-500 h-6 w-6 text-success" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                    </svg>
-                                    @else
-                                    <svg class="text-danger h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                    </svg>
-                                    @endif
+                            <td>
+                                @if ($product->status == 1)
+                                <svg class="text-success-500 h-6 w-6 text-success" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                @else
+                                <svg class="text-danger h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                @endif
 
-                                </td>
+                            </td>
                             <td>
                                 <a href="{{ route('product.edit',$product->id) }}">
                                     <svg class="filament-link-icon w-4 h-4 mr-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -85,14 +103,22 @@
                                 </a>
                             </td>
                         </tr>
-                          @endforeach
-                      
+                        @endforeach
+                        @else
+                        <tr>
+                            <td colspan="8">
+                                <p class="text-muted text-center mb-0">No products found.</p>
+                            </td>
+                        </tr>
+                        @endif
+
+
                     </tbody>
                 </table>
             </div>
             <div class="card-footer clearfix">
                 <ul class="pagination pagination m-0 float-right">
-                   
+
                 </ul>
             </div>
         </div>
