@@ -73,7 +73,10 @@ Route::middleware('admin.auth')->prefix('admin')->group(function () {
     Route::post('/products', [ProductController::class, 'store'])->name('product.store');
     Route::get('/products', [ProductController::class, 'index'])->name('product.index');
     Route::get('/products/{id}/edit', [ProductController::class, 'edit'])->name('product.edit');
+    Route::put('/products/{id}', [ProductController::class, 'update'])->name('product.update');
+
     Route::delete('/products/{id}', [ProductController::class, 'destroy'])->name('product.delete');
+    Route::delete('/product-images/{id}', [ProductController::class, 'deleteProductImage'])->name('product-images.delete');
 
 
     // temp- image 
