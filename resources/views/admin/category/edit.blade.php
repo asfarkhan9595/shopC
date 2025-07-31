@@ -67,6 +67,16 @@
                                 </select>
                             </div>
                         </div>
+
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="status">show on home</label>
+                                <select name="showOnHome" id="showOnHome" class="form-control">
+                                    <option value="Yes" {{ ($category->showOnHome == 'Yes') ? 'selected': '' }}>Yes</option>
+                                    <option value="No" {{ ($category->showOnHome == 'No') ? 'selected': '' }}>No</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

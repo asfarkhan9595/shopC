@@ -8,6 +8,7 @@ use App\Models\TempImage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Intervention\Image\ImageManagerStatic as Image;
 
 class CategoryController extends Controller
@@ -17,13 +18,14 @@ class CategoryController extends Controller
         $query = Category::query();
         // Filter by keyword if present
         if ($request->filled('keyword')) {
-            $query->where('name', 'like', '%' . $request->keyword . '%');
+            $query->where('name', 'like', '%' . $request->keyword . '%')
+              ->orWhere('showOnHome', 'like', '%' . $request->keyword . '%');
         }
 
         // Final ordering and pagination
-        $categories = $query->orderBy('id', 'asc')->paginate(10)->withQueryString();
+        $categories = $query->orderBy('id', 'asc')->paginate(10);
 
-        // If AJAX, return partial view only
+        // If AJAX, return partial view only    
         if ($request->ajax()) {
             return view('admin.category.partials.table', compact('categories'))->render();
         }
@@ -57,6 +59,7 @@ class CategoryController extends Controller
         $category->name = $request->name;
         $category->slug = $request->slug;
         $category->status = $request->status;
+        $category->showOnHome = $request->showOnHome;
         $category->save();
 
         // Process image if uploaded
@@ -130,8 +133,14 @@ class CategoryController extends Controller
         }
 
         $validator = Validator::make($request->all(), [
-            'name' => 'required',
-            'slug' => 'required|unique:categories,slug,' . $category->id . ',id',
+            'name' => 'required',     
+            'slug' => 'required|unique:sub_categories,slug,' . $category->id, 
+            // 'slug' => [
+            //     'required',
+            //     Rule::unique('products')->ignore($category->id),
+            // ],
+
+
         ]);
 
         if ($validator->fails()) {
@@ -142,10 +151,12 @@ class CategoryController extends Controller
             ]);
         }
 
-        // ✅ update category details
+        //  update category details
         $category->name = $request->name;
         $category->slug = $request->slug;
         $category->status = $request->status;
+        $category->showOnHome = $request->showOnHome;
+
         $category->save();
 
         $oldImage = $category->image;

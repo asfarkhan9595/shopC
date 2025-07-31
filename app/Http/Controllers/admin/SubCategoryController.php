@@ -93,7 +93,7 @@ class SubCategoryController extends Controller
 
         $validator = Validator::make($request->all(), [
             'name' => 'required',
-            'slug' => 'required|unique:categories,slug,' . $subCategory->id,
+            'slug' => 'required|unique:sub_categories,slug,' . $subCategory->id,
             'category' => 'required',
             'status' => 'required'
         ]);
