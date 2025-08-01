@@ -69,11 +69,11 @@
                             <td>
                                 @if (!empty($productImage->image))
                                 <img src="{{ asset('uploads/product/small/'.$productImage->image) }}" class="img-thumbnail" width="50">
+                                @else
+                                <img src="{{ asset('admin-assets/img/default-150x150.png') }}" class="img-thumbnail" width="50"></td>
+    
+                                @endif
                             </td>
-                            @else
-                            <img src="{{ asset('admin-assets/img/default-150x150.png') }}" class="img-thumbnail" width="50"></td>
-
-                            @endif
                             <td><a href="#">{{ $product->title }}</a></td>
                             <td>{{ $product->price }}</td>
                             <td>{{ $product->qty }}</td>
@@ -117,9 +117,7 @@
                 </table>
             </div>
             <div class="card-footer clearfix">
-                <ul class="pagination pagination m-0 float-right">
-
-                </ul>
+                 {{ $products->links() }}
             </div>
         </div>
     </div>
