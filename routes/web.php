@@ -8,6 +8,7 @@ use App\Http\Controllers\admin\ProductController;
 use App\Http\Controllers\admin\SubCategoryController;
 use App\Http\Controllers\admin\TempImagesController;
 use App\Http\Controllers\frontend\FrontController;
+use App\Http\Controllers\frontend\ShopController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +32,8 @@ use Illuminate\Support\Str;
 
 
 Route::get('/',[FrontController::class,'index']);
+Route::get('/shop',[ShopController::class,'index']);
+Route::get('/shop/{categorySlug?}/{subCategorySlug?}',[ShopController::class,'index'])->name('frontend.shop');
 
 // For guests (unauthenticated admins)
 Route::middleware('admin.guest')->group(function () {

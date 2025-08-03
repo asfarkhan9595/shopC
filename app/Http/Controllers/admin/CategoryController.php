@@ -171,7 +171,7 @@ class CategoryController extends Controller
 
                 $sourcePath = public_path('tempImages/' . $tempImage->name);
                 $uploadDir = public_path('uploads/category');
-                $thumbDir  = public_path('uploads/category/thumb');
+                $thumbDir  = public_path('/uploads/category/thumb/');
 
                 // Check  directories exist
                 if (!File::exists($uploadDir)) {
