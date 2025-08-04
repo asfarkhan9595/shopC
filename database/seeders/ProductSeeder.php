@@ -73,6 +73,7 @@ class ProductSeeder extends Seeder
                         'sku' => strtoupper(Str::random(8)),
                         'barcode' => rand(100000000000, 999999999999),
                         'track_qty' => true,
+                        'status' => 1,
                         'qty' => rand(10, 100),
                         'price' => rand(100, 999),
                         'description' => $productName . ' description',

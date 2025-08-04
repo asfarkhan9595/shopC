@@ -50,10 +50,14 @@
                                     aria-labelledby="headingOne-{{ $key }}"
                                     data-bs-parent="#accordionExample">
                                     <div class="accordion-body">
+                                        @php
+                                        $query = http_build_query(request()->only('price_min', 'price_max', 'brand'));
+                                        @endphp
 
                                         <div class="navbar-nav">
                                             @foreach ($category->subCategories as $subCategory)
-                                            <a href="{{ route('frontend.shop', ['categorySlug' => $category->slug,'subCategorySlug'=>$subCategory->slug]) }}" class="nav-item nav-link {{ $selectedSubCategory == $subCategory->id ? 'text-primary' : '' }}">
+                                            <a href="{{ route('frontend.shop', ['categorySlug' => $category->slug,'subCategorySlug'=>$subCategory->slug])}}{{ $query ? '?' . $query : '' }}"
+                                                class="nav-item nav-link {{ $selectedSubCategory == $subCategory->id ? 'text-primary' : '' }}">
                                                 {{ $subCategory->name }}
                                             </a>
                                             @endforeach
@@ -98,7 +102,7 @@
 
                 <div class="card">
                     <div class="card-body">
-                           <input type="text" class="js-range-slider" name="my_range" value="" />
+                        <input type="text" class="js-range-slider" id="my_range" name="my_range" value="" />
 
                     </div>
                 </div>
@@ -108,14 +112,19 @@
                     <div class="col-12 pb-1">
                         <div class="d-flex align-items-center justify-content-end mb-4">
                             <div class="ml-2">
-                                <div class="btn-group">
+                                <!-- <div class="btn-group">
                                     <button type="button" class="btn btn-sm btn-light dropdown-toggle" data-bs-toggle="dropdown">Sorting</button>
                                     <div class="dropdown-menu dropdown-menu-right">
                                         <a class="dropdown-item" href="#">Latest</a>
                                         <a class="dropdown-item" href="#">Price High</a>
                                         <a class="dropdown-item" href="#">Price Low</a>
                                     </div>
-                                </div>
+                                </div> -->
+                                <select name="sort" id="sort" class="form-control">
+                                    <option value="latest" {{ request('sort') == 'latest' ? 'selected' : '' }}>Latest</option>
+                                    <option value="price_desc" {{ request('sort') == 'price_desc' ? 'selected' : '' }}>Price High</option>
+                                    <option value="price_asc" {{ request('sort') == 'price_asc' ? 'selected' : '' }}>Price Low</option>
+                                </select>
                             </div>
                         </div>
                     </div>
@@ -163,17 +172,8 @@
                     @endif
                     <div class="col-md-12 pt-5">
                         <nav aria-label="Page navigation example">
-                            <ul class="pagination justify-content-end">
-                                <li class="page-item disabled">
-                                    <a class="page-link" href="#" tabindex="-1" aria-disabled="true">Previous</a>
-                                </li>
-                                <li class="page-item"><a class="page-link" href="#">1</a></li>
-                                <li class="page-item"><a class="page-link" href="#">2</a></li>
-                                <li class="page-item"><a class="page-link" href="#">3</a></li>
-                                <li class="page-item">
-                                    <a class="page-link" href="#">Next</a>
-                                </li>
-                            </ul>
+                          {{ $products->links() }}
+
                         </nav>
                     </div>
                 </div>
@@ -186,19 +186,27 @@
 @endsection
 @section('customjs')
 <script>
-
-     $(".js-range-slider").ionRangeSlider({
+    rangSlider = $(".js-range-slider").ionRangeSlider({
         type: "double",
-         skin: "modern",
-        min: 0,
-        max: 1000,
-        from: 200,
-        to: 500,
-        grid: true
+        skin: "modern",
+        min: 100,
+        max: 2000,
+        step: 10,
+        from: '{{ $priceMin }}',
+        to: '{{$priceMax }}',
+        max_postfix: "+",
+        prefix: "$",
+        onFinish: function() {
+            apply_filters();
+        }
     });
-    
+    var slider = $(".js-range-slider").data("ionRangeSlider");
 
     $(".brand-label").change(function() {
+        apply_filters();
+    });
+
+    $('#sort').change(function() {
         apply_filters();
     });
 
@@ -209,9 +217,26 @@
                 brands.push($(this).val());
             }
         });
-        console.log(brands.toString())
+
         var url = '{{ url()->current() }}?';
-        window.location.href = url + '&brand=' + brands.toString();
+
+        // brand filter
+        if (brands.length > 0) {
+            url += '&brand=' + brands.toString();
+        }
+
+        // price filter
+
+        url += 'price_min=' + slider.result.from + '&price_max=' + slider.result.to;
+
+
+        // sorting filter
+        // Get selected sort option
+        const sort = $("#sort").val();
+        if (sort) {
+            url += '&sort=' + sort;
+        }
+        window.location.href = url;
     }
 </script>
 @endsection
