@@ -40,8 +40,20 @@
                                 </div>
                                 <div class="col-md-12">
                                     <div class="mb-3">
+                                        <label for="short_description">Short Description</label>
+                                        <textarea name="short_description" id="short_description" cols="30" rows="10" class="summernote" placeholder="short_description"></textarea>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="mb-3">
                                         <label for="description">Description</label>
                                         <textarea name="description" id="description" cols="30" rows="10" class="summernote" placeholder="Description"></textarea>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="mb-3">
+                                        <label for="shipping_returns">Shipping & Return</label>
+                                        <textarea name="shipping_returns" id="shipping_returns" cols="30" rows="10" class="summernote" placeholder="Shipping & Returns"></textarea>
                                     </div>
                                 </div>
                             </div>
@@ -114,7 +126,18 @@
                                 </div>
                             </div>
                         </div>
+                        
                     </div>
+                    <div class="card mb-3">
+                            <div class="card-body">
+                                <h2 class="h4 mb-3">Related products</h2>
+                                <div class="mb-3">
+                                    <select class="related-product w-100" name="related_products[]" multiple="multiple">
+                                        
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
                 </div>
                 <div class="col-md-4">
                     <div class="card mb-3">
@@ -192,6 +215,20 @@
 
 @section('customJs')
 <script>
+      $('.related-product').select2({
+        ajax: {
+            url: '{{route("product.getRelatedProduct")}}',
+            dataType: 'json',
+            tags: true,
+            multiple: true,
+            minimumInputLength: 3,
+            processResults: function(data) {
+                return {
+                    results: data.tags
+                };
+            }
+        }
+    });
     $(document).ready(function() {
         $("#slug").prop("readonly", true);
         $("#title").change(function() {

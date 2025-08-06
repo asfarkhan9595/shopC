@@ -31,9 +31,9 @@ use Illuminate\Support\Str;
 // });
 
 
-Route::get('/',[FrontController::class,'index']);
-Route::get('/shop',[ShopController::class,'index']);
+Route::get('/',[FrontController::class,'index'])->name('frontend.home');
 Route::get('/shop/{categorySlug?}/{subCategorySlug?}',[ShopController::class,'index'])->name('frontend.shop');
+Route::get('/product/{slug}',[ShopController::class,'productDetails'])->name('frontend.productDetails');
 
 // For guests (unauthenticated admins)
 Route::middleware('admin.guest')->group(function () {
@@ -74,13 +74,14 @@ Route::middleware('admin.auth')->prefix('admin')->group(function () {
     Route::put('/brands/{id}', [BrandController::class, 'update'])->name('brand.update');
     Route::delete('/brands/{id}', [BrandController::class, 'destroy'])->name('brand.delete');
 
-    // Brands Routes
+    // Product Routes
     Route::get('/products/create', [ProductController::class, 'create'])->name('product.create');
     Route::get('/get-Product-Subcategories', [ProductController::class, 'getSubcategories'])->name('getSubcategories');
     Route::post('/products', [ProductController::class, 'store'])->name('product.store');
     Route::get('/products', [ProductController::class, 'index'])->name('product.index');
     Route::get('/products/{id}/edit', [ProductController::class, 'edit'])->name('product.edit');
     Route::put('/products/{id}', [ProductController::class, 'update'])->name('product.update');
+    Route::get('/get-products/', [ProductController::class, 'getRelatedProduct'])->name('product.getRelatedProduct');
 
     Route::delete('/products/{id}', [ProductController::class, 'destroy'])->name('product.delete');
     Route::delete('/product-images/{id}', [ProductController::class, 'deleteProductImage'])->name('product-images.delete');

@@ -70,7 +70,9 @@ class ProductController extends Controller
         $product = new Product();
         $product->title = $request->title;
         $product->slug = $request->slug;
+        $product->short_description = $request->short_description;
         $product->description = $request->description;
+        $product->shipping_returns = $request->shipping_returns;
         $product->price = $request->price;
         $product->compare_price = $request->compare_price;
         $product->sku = $request->sku;
@@ -82,19 +84,21 @@ class ProductController extends Controller
         $product->sub_category_id = $request->sub_category_id;
         $product->brand_id = $request->brand_id;
         $product->is_featured = $request->is_featured;
-
+        $product->related_products = is_array($request->related_products)
+            ? implode(',', $request->related_products)
+            : null;
         $product->save();
         if (!empty($request->image_array)) {
             foreach ($request->image_array as $temp_image_id) {
                 $tempImageInfo = TempImage::find($temp_image_id);
                 if (!$tempImageInfo) {
-                    continue; 
+                    continue;
                 }
 
                 $sourcePath = public_path('tempImages/' . $tempImageInfo->name);
                 if (!File::exists($sourcePath)) {
                     Log::warning("Temp image not found: $sourcePath");
-                    continue; 
+                    continue;
                 }
 
                 // Get extension
@@ -162,23 +166,30 @@ class ProductController extends Controller
     {
 
         $product = Product::with('product_images')->findOrFail($product_id);
-        
+
         $categories = Category::all();
         $sub_categories = SubCategory::where('category_id', $product->category_id)->get();
         $brands = Brand::all();
 
+        // fetch related product
+        $relatedProducts = [];
+        if ($product->related_products != null) {
+            $productArray = explode(',', $product->related_products);
+            $relatedProducts =  Product::whereIn('id', $productArray)->get();
+        }
         return view('admin.products.edit', [
             'products' => $product,
             'categories' => $categories,
             'sub_categories' => $sub_categories,
             'brands' => $brands,
+            'relatedProducts' => $relatedProducts,
         ]);
     }
 
 
     public function update(Request $request, $product_id)
     {
-       
+
         $product = Product::with('product_images')->findOrFail($product_id);
         if (empty($product)) {
             session()->flash('error', 'Record not found');
@@ -210,11 +221,17 @@ class ProductController extends Controller
                 'error' => $validator->errors(),
             ]);
         }
-
+        // dd($request->short_description);
         $product->fill([
             'title'            => $request->title,
             'slug'             => $request->slug,
+            'short_description'  => $request->short_description,
             'description'      => $request->description,
+            'shipping_returns'      => $request->shipping_returns,
+            'related_products' => is_array($request->related_products)
+                ? implode(',', $request->related_products)
+                : null,
+
             'price'            => $request->price,
             'compare_price'    => $request->compare_price,
             'sku'              => $request->sku,
@@ -227,6 +244,7 @@ class ProductController extends Controller
             'brand_id'         => $request->brand_id,
             'is_featured'      => $request->is_featured,
         ]);
+        // dd( $product);
         $product->save();
         //  Delete selected old images
         if (!empty($request->deleted_image_ids)) {
@@ -243,13 +261,13 @@ class ProductController extends Controller
             foreach ($request->image_array as $temp_image_id) {
                 $tempImageInfo = TempImage::find($temp_image_id);
                 if (!$tempImageInfo) {
-                    continue; 
+                    continue;
                 }
 
                 $sourcePath = public_path('tempImages/' . $tempImageInfo->name);
                 if (!File::exists($sourcePath)) {
                     Log::warning("Temp image not found: $sourcePath");
-                    continue; 
+                    continue;
                 }
 
                 // Get extension
@@ -295,10 +313,10 @@ class ProductController extends Controller
                 $tempImageInfo->delete();
             }
         }
-        session()->flash('success', 'Product added successfully.');
+        session()->flash('success', 'Product updated successfully.');
         return response()->json([
             'status' => true,
-            'message' => 'Product added successfully.'
+            'message' => 'Product updated successfully.'
         ]);
     }
 
@@ -352,7 +370,7 @@ class ProductController extends Controller
             //     unlink($largeImagePath);
             // }
 
-            $image->delete(); 
+            $image->delete();
         }
 
         $product->delete();
@@ -362,6 +380,25 @@ class ProductController extends Controller
         return response()->json([
             'status' => true,
             'message' => 'Product deleted successfully',
+        ]);
+    }
+
+    public function getRelatedProduct(Request $request)
+    {
+        $tempProduct = [];
+        if ($request->term != '') {
+            $products = Product::where('title', 'like', '%' . $request->term . '%')->get();
+            if ($products != null) {
+                foreach ($products as $product) {
+
+                    $tempProduct[] = array('id' => $product->id, 'text' => $product->title);
+                }
+            }
+        }
+
+        return response()->json([
+            'tags' => $tempProduct,
+            'status' => true,
         ]);
     }
 }

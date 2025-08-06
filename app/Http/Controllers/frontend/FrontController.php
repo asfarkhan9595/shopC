@@ -17,7 +17,7 @@ class FrontController extends Controller
         $data['featuredProducts'] = Product::with('product_images')->where('is_featured', 'Yes')
             ->where('status', 1)
             ->orderBy('id', 'DESC')
-            ->get();
+            ->take(8)->get();
 
         $data['latestProducts'] = Product::with('product_images')->where('status', 1)
             ->orderBy('id', 'DESC')

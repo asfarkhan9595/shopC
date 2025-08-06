@@ -40,8 +40,20 @@
                                 </div>
                                 <div class="col-md-12">
                                     <div class="mb-3">
+                                        <label for="short_description">Short Description</label>
+                                        <textarea name="short_description" id="short_description" cols="30" rows="10" class="summernote" placeholder="short_description">{{ $products->short_description }} </textarea>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="mb-3">
                                         <label for="description">Description</label>
                                         <textarea name="description" id="description" cols="30" rows="10" class="summernote" placeholder="Description">{{ $products->description }} </textarea>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="mb-3">
+                                        <label for="shipping_returns">Shipping & Return</label>
+                                        <textarea name="shipping_returns" id="shipping_returns" cols="30" rows="10" class="summernote" placeholder="Shipping & Returns">{{ $products->shipping_returns }} </textarea>
                                     </div>
                                 </div>
                             </div>
@@ -119,7 +131,7 @@
                                     <div class="mb-3">
                                         <div class="custom-control custom-checkbox">
                                             <input type="hidden" name="track_qty" value="No">
-                                            <input class="custom-control-input" type="checkbox" id="track_qty" name="track_qty" value="Yes" {{ $products->track_qty == 'Yes'? 'checked':'' }} >
+                                            <input class="custom-control-input" type="checkbox" id="track_qty" name="track_qty" value="Yes" {{ $products->track_qty == 'Yes'? 'checked':'' }}>
                                             <label for="track_qty" class="custom-control-label">Track Quantity</label>
                                         </div>
                                     </div>
@@ -130,6 +142,20 @@
                             </div>
                         </div>
                     </div>
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <h2 class="h4 mb-3">Related products</h2>
+                            <div class="mb-3">
+                                <select class="related-product w-100" name="related_products[]" multiple="multiple">
+                                    @if (!empty($relatedProducts))
+                                    @foreach ($relatedProducts as $relatedProduct)
+                                    <option value="{{$relatedProduct->id}}" selected>{{ $relatedProduct->title }}</option>
+                                    @endforeach
+                                    @endif
+                                </select>
+                            </div>
+                        </div>
+                    </div>  
                 </div>
                 <div class="col-md-4">
                     <div class="card mb-3">
@@ -198,6 +224,7 @@
                             </div>
                         </div>
                     </div>
+
                 </div>
             </div>
 
@@ -214,6 +241,20 @@
 
 @section('customJs')
 <script>
+    $('.related-product').select2({
+        ajax: {
+            url: '{{route("product.getRelatedProduct")}}',
+            dataType: 'json',
+            tags: true,
+            multiple: true,
+            minimumInputLength: 3,
+            processResults: function(data) {
+                return {
+                    results: data.tags
+                };
+            }
+        }
+    });
     $(document).ready(function() {
         $("#slug").prop("readonly", true);
         $("#title").change(function() {
@@ -345,7 +386,7 @@
         if (!confirm("Are you sure you want to delete this image?")) return;
 
         $.ajax({
-            url: "{{ route('product-images.delete', ['id' => 'REPLACE_ID']) }}".replace('REPLACE_ID', id,),
+            url: "{{ route('product-images.delete', ['id' => 'REPLACE_ID']) }}".replace('REPLACE_ID', id, ),
 
             type: 'DELETE',
             data: {

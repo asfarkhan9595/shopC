@@ -27,7 +27,7 @@ class ShopController extends Controller
         $data['brands'] = Brand::where('status', 1)
             ->orderBy('name', 'ASC')
             ->get();
-       $products = Product::where('status', 1);
+        $products = Product::where('status', 1);
 
         // Filter by category slug
         if (!empty($categorySlug)) {
@@ -69,16 +69,19 @@ class ShopController extends Controller
         if ($request->get('sort') != null) {
             $sort = $request->get('sort');
 
-            if ( $sort == 'price_desc') {
+            if ($sort == 'price_desc') {
                 $products = $products->orderBy('price', 'DESC');
-            } elseif ( $sort == 'price_asc') {
+            } elseif ($sort == 'price_asc') {
                 $products = $products->orderBy('price', 'ASC');
             } else {
                 $products = $products->orderBy('id', 'DESC'); // latest by default
             }
         }
-      $products=  $products->paginate(10);
-        // DD($products->title);
+
+
+
+        $products =  $products->paginate(5);
+
         $data['brandsArray'] = $brandsArray;
         $data['selectedCategory'] = $selectedCategory;
         $data['selectedSubCategory'] = $selectedSubCategory;
@@ -88,5 +91,25 @@ class ShopController extends Controller
 
         $data['products'] = $products;
         return view('frontend.shop', $data);
+    }
+
+    public function productDetails($lsug)
+    {
+
+        $products = Product::where('slug', $lsug)->with('product_images')->first();
+
+        if ($products == null) {
+            abort(404);
+        }
+       
+        // fetch related product
+        $relatedProducts = collect();
+        if ($products->related_products != null) {
+            $productArray = explode(',', $products->related_products);
+            $relatedProducts =  Product::whereIn('id', $productArray)->with('product_images')->get();
+        }
+        $data['product'] = $products;
+        $data['relatedProducts'] = $relatedProducts;
+        return view('frontend.product', $data);
     }
 }

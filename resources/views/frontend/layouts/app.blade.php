@@ -99,7 +99,7 @@
 
                             <ul class="dropdown-menu dropdown-menu-dark">
                                 @foreach ($category->subCategories as $subCategory )
-                                <li><a class="dropdown-item nav-link" href="#">{{ $subCategory->name }}</a></li>
+                                <li><a class="dropdown-item nav-link" href="{{ route('frontend.shop',[$category->slug,$subCategory->slug])  }}">{{ $subCategory->name }}</a></li>
                                 @endforeach
 
                             </ul>

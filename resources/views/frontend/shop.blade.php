@@ -5,7 +5,7 @@
     <div class="container">
         <div class="light-font">
             <ol class="breadcrumb primary-color mb-0">
-                <li class="breadcrumb-item"><a class="white-text" href="#">Home</a></li>
+                <li class="breadcrumb-item"><a class="white-text" href="{{ route('frontend.home') }}">Home</a></li>
                 <li class="breadcrumb-item active">Shop</li>
             </ol>
         </div>
@@ -129,8 +129,6 @@
                         </div>
                     </div>
                     @if ($products->isNotEmpty())
-
-
                     @foreach ($products as $product)
                     @php
                     $productImage = $product->product_images->first();
@@ -138,7 +136,7 @@
                     <div class="col-md-4">
                         <div class="card product-card">
                             <div class="product-image position-relative">
-                                <a href="" class="product-img">
+                                <a href="{{ route('frontend.productDetails',$product->slug) }}" class="product-img">
                                     @if (!empty($productImage->image))
                                     <img class="card-img-top" src="{{ asset('uploads/product/small/'.$productImage->image) }}">
                                     @else
@@ -172,7 +170,7 @@
                     @endif
                     <div class="col-md-12 pt-5">
                         <nav aria-label="Page navigation example">
-                          {{ $products->links() }}
+                          {{ $products->withQueryString()->links() }}
 
                         </nav>
                     </div>
@@ -209,7 +207,7 @@
     $('#sort').change(function() {
         apply_filters();
     });
-
+ var url = '{{ url()->current() }}?';
     function apply_filters() {
         var brands = [];
         $(".brand-label").each(function() {
@@ -218,7 +216,7 @@
             }
         });
 
-        var url = '{{ url()->current() }}?';
+       
 
         // brand filter
         if (brands.length > 0) {
@@ -227,7 +225,7 @@
 
         // price filter
 
-        url += 'price_min=' + slider.result.from + '&price_max=' + slider.result.to;
+        url += '&price_min=' + slider.result.from + '&price_max=' + slider.result.to;
 
 
         // sorting filter
