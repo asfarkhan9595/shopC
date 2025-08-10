@@ -171,7 +171,7 @@ class ProductController extends Controller
         $sub_categories = SubCategory::where('category_id', $product->category_id)->get();
         $brands = Brand::all();
 
-        // fetch related product
+        // fetch related products
         $relatedProducts = [];
         if ($product->related_products != null) {
             $productArray = explode(',', $product->related_products);
